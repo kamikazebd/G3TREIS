@@ -1,28 +1,183 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><title>G3TREIS — Username Checker</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>G3TREIS — Username Checker</title>
 <style>
-:root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#181818;--line:#2b2b2b;--muted:#999;--white:#f5f5f5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,sans-serif}.wrap{width:min(100% - 28px,780px);margin:auto;padding:25px 0 45px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:17px}.logo{font-size:25px;font-weight:850;letter-spacing:.16em}.tag{font-size:10px;letter-spacing:.12em;color:#aaa;border:1px solid var(--line);padding:5px 8px;border-radius:5px}.eyebrow{color:#aaa;font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin:23px 0 7px}h1{font-size:clamp(27px,7vw,40px);line-height:1.08;margin:0 0 10px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0 0 20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px;margin:14px 0}label{display:block;color:#ccc;font-size:12px;margin:0 0 7px}input,select{width:100%;background:#080808;border:1px solid #333;border-radius:8px;color:#fff;padding:12px;font:inherit;outline:none}input:focus,select:focus{border-color:#aaa}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}button,.open{border:1px solid #eee;background:#eee;color:#080808;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:transparent;color:#eee;border-color:#444}.note{font-size:12px;color:#999;margin-top:9px}.platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}.platform{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:13px}.platform input{width:16px;height:16px;accent-color:white}.result{border-top:1px solid var(--line);padding:14px 0}.result:first-child{border-top:0}.result-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.result strong{font-size:14px}.status{font-size:10px;letter-spacing:.08em;border:1px solid #555;border-radius:20px;padding:4px 8px;color:#ddd;white-space:nowrap}.result p{font-size:12px;color:#999;margin:5px 0 9px;overflow-wrap:anywhere}.result-actions{display:flex;gap:7px;flex-wrap:wrap}.result-actions button,.result-actions select{font-size:11px;padding:7px 9px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px}.num{font-size:23px;font-weight:750}.caption{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.08em}.empty{color:#777;text-align:center;padding:20px 4px;font-size:13px}footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#777;font-size:11px}@media(min-width:600px){.platforms{grid-template-columns:repeat(4,1fr)}.card{padding:20px}}
-</style></head><body><main class="wrap">
-<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">USERNAME CHECKER · V0.2</div></header>
-<div class="eyebrow">Public profile discovery</div><h1>Username Checker</h1><p class="sub">Gere links diretos para perfis públicos e registre manualmente o que você conseguiu confirmar.</p>
-<section class="card"><div class="eyebrow" style="margin-top:0">01 / Pesquisa</div><label for="username">Username (sem @)</label><input id="username" maxlength="50" autocomplete="off" spellcheck="false" placeholder="ex.: exemplo_usuario"><div class="platforms" id="platforms"></div><div class="row"><button id="search">Gerar consultas</button><button class="secondary" id="reset">Limpar</button></div><p class="note">Use somente para verificar suas próprias contas ou contas cuja análise foi autorizada. A ferramenta não faz scraping, não acessa conteúdo privado e não confirma identidade.</p></section>
-<section class="card"><div class="eyebrow" style="margin-top:0">02 / Resultados para verificação manual</div><div class="stats"><div class="stat"><div class="num" id="total">0</div><div class="caption">Consultas</div></div><div class="stat"><div class="num" id="found">0</div><div class="caption">Marcados encontrados</div></div><div class="stat"><div class="num" id="unknown">0</div><div class="caption">Não verificados</div></div></div><div id="results" class="empty">Insira um username e gere as consultas.</div><div class="row"><button id="export" class="secondary">Exportar relatório JSON</button></div></section>
-<footer>G3TREIS V0.2 · Consultas manuais em páginas públicas · Sem backend, login, scraping ou histórico persistente. Links podem mudar e algumas plataformas podem limitar acesso. Status é informado pelo usuário e não prova que perfis pertencem à mesma pessoa.</footer>
-</main><script>
-(()=>{const platforms=[
-{name:'GitHub',url:u=>`https://github.com/${encodeURIComponent(u)}`,valid:u=>/^[a-zA-Z0-9-]{1,39}$/.test(u)},
-{name:'Reddit',url:u=>`https://www.reddit.com/user/${encodeURIComponent(u)}/`,valid:u=>/^[A-Za-z0-9_-]{3,20}$/.test(u)},
-{name:'YouTube',url:u=>`https://www.youtube.com/@${encodeURIComponent(u)}`,valid:u=>/^[A-Za-z0-9._-]{3,30}$/.test(u)},
-{name:'Instagram',url:u=>`https://www.instagram.com/${encodeURIComponent(u)}/`,valid:u=>/^[A-Za-z0-9._]{1,30}$/.test(u)},
-{name:'TikTok',url:u=>`https://www.tiktok.com/@${encodeURIComponent(u)}`,valid:u=>/^[A-Za-z0-9._]{2,24}$/.test(u)},
-{name:'X (Twitter)',url:u=>`https://x.com/${encodeURIComponent(u)}`,valid:u=>/^[A-Za-z0-9_]{1,15}$/.test(u)},
-{name:'Twitch',url:u=>`https://www.twitch.tv/${encodeURIComponent(u)}`,valid:u=>/^[A-Za-z0-9_]{4,25}$/.test(u)},
-{name:'Pinterest',url:u=>`https://www.pinterest.com/${encodeURIComponent(u)}/`,valid:u=>/^[A-Za-z0-9_-]{1,30}$/.test(u)}];
-const $=id=>document.getElementById(id);let records=[];
-platforms.forEach((p,i)=>{const lab=document.createElement('label');lab.className='platform';const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.value=p.name;cb.id='p'+i;const span=document.createElement('span');span.textContent=p.name;lab.append(cb,span);$('platforms').append(lab)});
-function stats(){$('total').textContent=records.length;$('found').textContent=records.filter(r=>r.status==='Encontrado').length;$('unknown').textContent=records.filter(r=>r.status==='Não verificado').length}
-function render(){const root=$('results');root.innerHTML='';if(!records.length){root.className='empty';root.textContent='Insira um username e gere as consultas.';stats();return}root.className='';records.forEach((r,i)=>{const p=document.createElement('div');p.className='result';const head=document.createElement('div');head.className='result-head';const strong=document.createElement('strong');strong.textContent=r.platform;const badge=document.createElement('span');badge.className='status';badge.textContent=r.status;head.append(strong,badge);const desc=document.createElement('p');desc.textContent=r.url;const actions=document.createElement('div');actions.className='result-actions';const a=document.createElement('a');a.className='open';a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir perfil público';const sel=document.createElement('select');['Não verificado','Encontrado','Não encontrado','Indisponível','Formato possivelmente inválido'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.append(o)});sel.value=r.status;sel.addEventListener('change',()=>{records[i].status=sel.value;render()});actions.append(a,sel);p.append(head,desc,actions);root.append(p)});stats()}
-$('search').addEventListener('click',()=>{const u=$('username').value.trim().replace(/^@/,'');if(!u){alert('Digite um username.');return}if(!/^[A-Za-z0-9._-]{1,50}$/.test(u)){alert('Use apenas letras, números, ponto, hífen ou underline.');return}const chosen=platforms.filter((p,i)=>$('p'+i).checked);if(!chosen.length){alert('Selecione ao menos uma plataforma.');return}records=chosen.map(p=>({platform:p.name,username:u,url:p.url(u),status:p.valid(u)?'Não verificado':'Formato possivelmente inválido'}));render()});
-$('reset').addEventListener('click',()=>{$('username').value='';records=[];render()});
-$('export').addEventListener('click',()=>{if(!records.length){alert('Gere consultas antes de exportar.');return}const data={product:'G3TREIS Username Checker',version:'0.2',generatedAt:new Date().toISOString(),scope:'Links de perfis públicos gerados para verificação manual; não confirma identidade.',username:$('username').value.trim(),results:records};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g3treis-username-report.json';a.click();URL.revokeObjectURL(a.href)});render()})();
-</script></body></html>
+:root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#181818;--line:#2b2b2b;--muted:#999;--white:#f5f5f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,sans-serif}
+.wrap{width:min(100% - 28px,780px);margin:auto;padding:25px 0 45px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:17px;gap:12px}
+.logo{font-size:25px;font-weight:850;letter-spacing:.16em}.tag{font-size:10px;letter-spacing:.12em;color:#aaa;border:1px solid var(--line);padding:5px 8px;border-radius:5px;white-space:nowrap}
+.eyebrow{color:#aaa;font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin:23px 0 7px}
+h1{font-size:clamp(27px,7vw,40px);line-height:1.08;margin:0 0 10px;letter-spacing:-.04em}
+.sub{color:var(--muted);margin:0 0 20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px;margin:14px 0}
+label{display:block;color:#ccc;font-size:12px;margin:0 0 7px}
+input,select{width:100%;background:#080808;border:1px solid #333;border-radius:8px;color:#fff;padding:12px;font:inherit;outline:none}
+input:focus,select:focus{border-color:#aaa}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+button,.open{border:1px solid #eee;background:#eee;color:#080808;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:transparent;color:#eee;border-color:#444}button:disabled{opacity:.5;cursor:wait}
+.note{font-size:12px;color:#999;margin-top:9px}.platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+.platform{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:13px}
+.platform input{width:16px;height:16px;accent-color:white}
+.result{border-top:1px solid var(--line);padding:14px 0}.result:first-child{border-top:0}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.result strong{font-size:14px}
+.status{font-size:10px;letter-spacing:.04em;border:1px solid #555;border-radius:20px;padding:4px 8px;color:#ddd;white-space:nowrap}
+.result p{font-size:12px;color:#999;margin:5px 0 9px;overflow-wrap:anywhere}
+.result-actions{display:flex;gap:7px;flex-wrap:wrap}.result-actions button,.result-actions select{font-size:11px;padding:7px 9px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px}
+.num{font-size:23px;font-weight:750}.caption{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.08em}
+.empty{color:#777;text-align:center;padding:20px 4px;font-size:13px}
+.info{border:1px solid #383838;background:#151515;border-radius:9px;padding:11px 12px;color:#aaa;font-size:12px;margin-top:12px}
+footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#777;font-size:11px}
+@media(min-width:600px){.platforms{grid-template-columns:repeat(4,1fr)}.card{padding:20px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">USERNAME CHECKER · V0.3</div></header>
+<div class="eyebrow">Public profile discovery</div>
+<h1>Username Checker</h1>
+<p class="sub">Verificação automática limitada onde existe uma API pública adequada; nas demais plataformas, abra o perfil e registre o resultado manualmente.</p>
+
+<section class="card">
+ <div class="eyebrow" style="margin-top:0">01 / Pesquisa</div>
+ <label for="username">Username (sem @)</label>
+ <input id="username" maxlength="50" autocomplete="off" spellcheck="false" placeholder="ex.: exemplo_usuario">
+ <div class="platforms" id="platforms"></div>
+ <div class="row"><button id="search">Verificar selecionadas</button><button class="secondary" id="reset">Limpar</button></div>
+ <p class="note">Use somente para verificar suas próprias contas ou contas cuja análise foi autorizada. A ferramenta não acessa conteúdo privado nem tenta contornar bloqueios.</p>
+ <div class="info">Automático nesta versão: GitHub, pela API REST pública oficial. As outras 7 plataformas permanecem em verificação manual porque não há uma interface pública universal e confiável para consulta anônima pelo navegador.</div>
+</section>
+
+<section class="card">
+ <div class="eyebrow" style="margin-top:0">02 / Resultados</div>
+ <div class="stats">
+  <div class="stat"><div class="num" id="total">0</div><div class="caption">Consultas</div></div>
+  <div class="stat"><div class="num" id="found">0</div><div class="caption">Perfis encontrados</div></div>
+  <div class="stat"><div class="num" id="pending">0</div><div class="caption">Pendentes</div></div>
+ </div>
+ <div id="results" class="empty">Insira um username e inicie a verificação.</div>
+ <div class="row"><button id="export" class="secondary">Exportar relatório JSON</button></div>
+</section>
+
+<footer>G3TREIS V0.3 · GitHub consultado pela API REST pública · Demais plataformas por confirmação manual · Sem backend, login ou armazenamento persistente. Um perfil encontrado não comprova que pertence à pessoa pesquisada.</footer>
+</main>
+
+<script>
+(()=>{
+const platforms=[
+ {name:'GitHub',url:u=>`https://github.com/${encodeURIComponent(u)}`,valid:u=>/^[a-zA-Z0-9-]{1,39}$/.test(u),automatic:true},
+ {name:'Reddit',url:u=>`https://www.reddit.com/user/${encodeURIComponent(u)}/`,valid:u=>/^[A-Za-z0-9_-]{3,20}$/.test(u)},
+ {name:'YouTube',url:u=>`https://www.youtube.com/@${encodeURIComponent(u)}`,valid:u=>/^[A-Za-z0-9._-]{3,30}$/.test(u)},
+ {name:'Instagram',url:u=>`https://www.instagram.com/${encodeURIComponent(u)}/`,valid:u=>/^[A-Za-z0-9._]{1,30}$/.test(u)},
+ {name:'TikTok',url:u=>`https://www.tiktok.com/@${encodeURIComponent(u)}`,valid:u=>/^[A-Za-z0-9._]{2,24}$/.test(u)},
+ {name:'X (Twitter)',url:u=>`https://x.com/${encodeURIComponent(u)}`,valid:u=>/^[A-Za-z0-9_]{1,15}$/.test(u)},
+ {name:'Twitch',url:u=>`https://www.twitch.tv/${encodeURIComponent(u)}`,valid:u=>/^[A-Za-z0-9_]{4,25}$/.test(u)},
+ {name:'Pinterest',url:u=>`https://www.pinterest.com/${encodeURIComponent(u)}/`,valid:u=>/^[A-Za-z0-9_-]{1,30}$/.test(u)}
+];
+const $=id=>document.getElementById(id);
+let records=[];
+platforms.forEach((p,i)=>{
+ const lab=document.createElement('label');lab.className='platform';
+ const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.value=p.name;cb.id='p'+i;
+ const span=document.createElement('span');span.textContent=p.name+(p.automatic?' · API':' · manual');
+ lab.append(cb,span);$('platforms').append(lab);
+});
+function stats(){
+ $('total').textContent=records.length;
+ $('found').textContent=records.filter(r=>r.status==='Perfil público encontrado').length;
+ $('pending').textContent=records.filter(r=>['Aguardando verificação manual','Não verificado','Consulta não concluída'].includes(r.status)).length;
+}
+function render(){
+ const root=$('results');root.innerHTML='';
+ if(!records.length){root.className='empty';root.textContent='Insira um username e inicie a verificação.';stats();return}
+ root.className='';
+ records.forEach((r,i)=>{
+  const p=document.createElement('div');p.className='result';
+  const head=document.createElement('div');head.className='result-head';
+  const strong=document.createElement('strong');strong.textContent=r.platform;
+  const badge=document.createElement('span');badge.className='status';badge.textContent=r.status;
+  head.append(strong,badge);
+  const desc=document.createElement('p');desc.textContent=r.detail||r.url;
+  const actions=document.createElement('div');actions.className='result-actions';
+  const a=document.createElement('a');a.className='open';a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir perfil público';
+  actions.append(a);
+  if(!r.automatic){
+   const sel=document.createElement('select');
+   ['Aguardando verificação manual','Perfil público encontrado','Não localizado manualmente','Indisponível','Não verificado'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.append(o)});
+   sel.value=r.status;
+   sel.addEventListener('change',()=>{records[i].status=sel.value;records[i].detail='Status registrado manualmente pelo usuário.';render()});
+   actions.append(sel);
+  }
+  p.append(head,desc,actions);root.append(p);
+ });
+ stats();
+}
+async function checkGithub(record){
+ try{
+  const response=await fetch(`https://api.github.com/users/${encodeURIComponent(record.username)}`,{
+   method:'GET',
+   headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
+  });
+  if(response.status===200){
+   const data=await response.json();
+   record.status='Perfil público encontrado';
+   record.detail=`API confirmou perfil público: ${data.login}. A correspondência do username não confirma identidade.`;
+   record.profileUrl=data.html_url||record.url;
+  }else if(response.status===404){
+   record.status='Não localizado pela API';
+   record.detail='A API pública não retornou esse usuário. Isso não garante que o nome esteja disponível para cadastro.';
+  }else if(response.status===403||response.status===429){
+   record.status='Limite da API / acesso negado';
+   record.detail='O GitHub limitou ou recusou a consulta. Aguarde e tente novamente mais tarde; não faça tentativas repetidas.';
+  }else{
+   record.status='Consulta não concluída';
+   record.detail=`A API respondeu com HTTP ${response.status}.`;
+  }
+ }catch(e){
+  record.status='API indisponível no navegador';
+  record.detail='Não foi possível concluir a consulta (rede, CORS ou conexão). Use o link do perfil para conferir manualmente.';
+ }
+}
+$('search').addEventListener('click',async()=>{
+ const u=$('username').value.trim().replace(/^@/,'');
+ if(!u){alert('Digite um username.');return}
+ if(!/^[A-Za-z0-9._-]{1,50}$/.test(u)){alert('Use apenas letras, números, ponto, hífen ou underline.');return}
+ const chosen=platforms.filter((p,i)=>$('p'+i).checked);
+ if(!chosen.length){alert('Selecione ao menos uma plataforma.');return}
+ records=chosen.map(p=>({
+  platform:p.name,username:u,url:p.url(u),status:p.valid(u)?(p.automatic?'Aguardando consulta automática':'Aguardando verificação manual'):'Formato possivelmente inválido',
+  detail:p.valid(u)?(p.automatic?'Consultando API pública oficial…':'Abra o perfil e registre o resultado no seletor.'):'O username não corresponde ao formato aceito pela plataforma.',
+  automatic:!!p.automatic
+ }));
+ render();
+ const btn=$('search');btn.disabled=true;btn.textContent='Consultando…';
+ for(const record of records){
+  if(record.automatic&&record.status==='Aguardando consulta automática'){
+   await checkGithub(record);
+   render();
+  }
+ }
+ btn.disabled=false;btn.textContent='Verificar selecionadas';
+});
+$('reset').addEventListener('click',()=>{
+ $('username').value='';records=[];render();
+});
+$('export').addEventListener('click',()=>{
+ if(!records.length){alert('Gere consultas antes de exportar.');return}
+ const data={
+  product:'G3TREIS Username Checker',version:'0.3',generatedAt:new Date().toISOString(),
+  scope:'Verificação do GitHub por API REST pública oficial; demais plataformas registradas manualmente. Não confirma identidade.',
+  username:$('username').value.trim(),results:records
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g3treis-username-report-v0.3.json';a.click();URL.revokeObjectURL(a.href);
+});
+render();
+})();
+</script>
+</body>
+</html>
