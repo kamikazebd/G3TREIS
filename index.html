@@ -43,7 +43,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 <main class="wrap">
 <header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">G3TREIS · V0.7</div></header>
 <div class="eyebrow">Public profile discovery</div>
-<nav class="tabs" aria-label="Ferramentas"><button class="tab active" data-tab="usernames">Username Checker</button><button class="tab" data-tab="names">Full Name Search</button></nav>
+<nav class="tabs" aria-label="Ferramentas"><button type="button" class="tab active" data-tab="usernames">Username Checker</button><button type="button" class="tab" data-tab="names">Full Name Search</button></nav>
 <div class="panel" id="panel-usernames">
 <h1>Username Checker</h1>
 <p class="sub">Separe existência da conta e visibilidade do perfil. A consulta automática só é usada quando há uma API pública adequada.</p>
@@ -53,7 +53,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
  <label for="username">Username (sem @)</label>
  <input id="username" maxlength="50" autocomplete="off" spellcheck="false" placeholder="ex.: exemplo_usuario">
  <div class="platforms" id="platforms"></div>
- <div class="row"><button id="search">Verificar selecionadas</button><button class="secondary" id="reset">Limpar</button></div>
+ <div class="row"><button type="button" id="search">Verificar selecionadas</button><button type="button" class="secondary" id="reset">Limpar</button></div>
  <p class="note">Use somente para verificar suas próprias contas ou contas cuja análise foi autorizada. Não tente contornar bloqueios nem acessar conteúdo privado.</p>
  <div class="info"><b>Consulta automática:</b> GitHub, pela API REST pública oficial. Nas outras plataformas, a confirmação é manual nesta versão. APIs oficiais de vários serviços exigem autenticação, credenciais ou permissões específicas; não é seguro colocar chaves secretas dentro deste site público.</div>
  <div class="rate" id="rateInfo" aria-live="polite">Limite GitHub: ainda não consultado nesta sessão.</div>
@@ -67,7 +67,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
   <div class="stat"><div class="num" id="pending">0</div><div class="caption">Pendentes</div></div>
  </div>
  <div id="results" class="empty">Insira um username e inicie a verificação.</div>
- <div class="row"><button id="export" class="secondary">Exportar relatório JSON</button></div>
+ <div class="row"><button type="button" id="export" class="secondary">Exportar relatório JSON</button></div>
 </section>
 </div>
 <section class="panel card" id="panel-names" hidden>
@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
  <label class="platform" style="margin-top:10px"><input id="exactPhrase" type="checkbox" checked><span>Pesquisar a frase completa, sem dividir o nome</span></label>
  <label for="searchApiUrl" style="margin-top:14px">Endereço do backend de pesquisa</label>
  <input id="searchApiUrl" maxlength="250" autocomplete="url" spellcheck="false" placeholder="https://seu-worker.seu-subdominio.workers.dev">
- <div class="row"><button id="saveSearchApi" class="secondary">Salvar endereço</button><button id="runNameSearch">Pesquisar</button></div>
+ <div class="row"><button type="button" id="saveSearchApi" class="secondary">Salvar endereço</button><button type="button" id="runNameSearch">Pesquisar</button></div>
  <div id="nameStatus" class="rate" aria-live="polite">Backend ainda não configurado.</div>
  <div id="nameResults" aria-live="polite"></div>
  <div class="info"><b>Como funciona:</b> o G3TREIS envia a consulta inteira ao backend, que consulta a Brave Search API e devolve títulos, trechos e links. A chave fica protegida no backend, nunca no HTML público. O mecanismo não fragmenta o nome. Resultados de busca são correspondências de páginas, não confirmação de identidade.</div>
@@ -90,6 +90,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 </main>
 <script>
 (()=>{
+try {
 const platforms=[
  {name:'GitHub',url:u=>`https://github.com/${encodeURIComponent(u)}`,valid:u=>/^[a-zA-Z0-9-]{1,39}$/.test(u),automatic:true,visibility:'public'},
  {name:'Reddit',url:u=>`https://www.reddit.com/user/${encodeURIComponent(u)}/`,valid:u=>/^[A-Za-z0-9_-]{3,20}$/.test(u),visibility:'unknown'},
@@ -167,14 +168,17 @@ document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener(
  $('panel-usernames').hidden=button.dataset.tab!=='usernames';$('panel-names').hidden=button.dataset.tab!=='names';
 }));
 const DEFAULT_SEARCH_API_URL=''; // Depois de publicar o Worker, cole aqui o endereço para todos os visitantes.
-const savedSearchApi=DEFAULT_SEARCH_API_URL||localStorage.getItem('g3treis_search_api_url')||'';
+let savedSearchApi=DEFAULT_SEARCH_API_URL;
+try { savedSearchApi=savedSearchApi||localStorage.getItem('g3treis_search_api_url')||''; } catch (_) { /* storage may be unavailable */ }
 $('searchApiUrl').value=savedSearchApi;
 if(savedSearchApi){$('nameStatus').textContent='Backend configurado neste navegador. Digite um nome completo para pesquisar.'}
 $('saveSearchApi').addEventListener('click',()=>{
  const value=$('searchApiUrl').value.trim().replace(/\/$/,'');
  if(!value){alert('Cole o endereço HTTPS do backend.');return}
  try{const u=new URL(value);if(u.protocol!=='https:')throw new Error('https');}catch(e){alert('Informe um endereço HTTPS válido do Cloudflare Worker.');return}
- localStorage.setItem('g3treis_search_api_url',value);$('searchApiUrl').value=value;$('nameStatus').textContent='Endereço do backend salvo neste navegador.';
+ try { localStorage.setItem('g3treis_search_api_url',value); } catch (_) { $('nameStatus').textContent='Endereço válido, mas o navegador não permitiu salvá-lo. Ele ficará preenchido apenas nesta página.'; }
+ $('searchApiUrl').value=value;
+ if (!$('nameStatus').textContent.startsWith('Endereço válido')) $('nameStatus').textContent='Endereço do backend salvo neste navegador.';
 });
 function renderNameResults(items){
  const root=$('nameResults');root.innerHTML='';
@@ -183,11 +187,4 @@ function renderNameResults(items){
   const card=document.createElement('article');card.className='name-result';
   const title=document.createElement('h3');title.textContent=item.title||'Resultado sem título';
   const url=document.createElement('div');url.className='url';url.textContent=item.displayUrl||item.url||'';
-  const snippet=document.createElement('div');snippet.className='snippet';snippet.textContent=item.description||'Sem descrição disponível.';
-  const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Abrir página original';
-  card.append(title,url,snippet,link);root.append(card);
- });
-}
-async function runNameSearch(){
- const name=$('searchName').value.trim();
- if(name.
+  const snippet=document.createEle
