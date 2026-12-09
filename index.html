@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>G3TREIS — diagnóstico V0.7.2</title>
+<title>G3TREIS — correção V0.7.3</title>
 <style>
 :root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#181818;--line:#2b2b2b;--muted:#999;--white:#f5f5f5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,sans-serif}
@@ -41,7 +41,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 </head>
 <body>
 <main class="wrap">
-<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">G3TREIS · V0.7.2 DIAGNÓSTICO</div></header>
+<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">G3TREIS · V0.7.3</div></header>
 <div class="eyebrow">Public profile discovery</div>
 <nav class="tabs" aria-label="Ferramentas"><button type="button" class="tab active" data-tab="usernames">Username Checker</button><button type="button" class="tab" data-tab="names">Full Name Search</button></nav>
 <div class="panel" id="panel-usernames">
@@ -52,7 +52,16 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
  <div class="eyebrow" style="margin-top:0">01 / Pesquisa</div>
  <label for="username">Username (sem @)</label>
  <input id="username" maxlength="50" autocomplete="off" spellcheck="false" placeholder="ex.: exemplo_usuario">
- <div class="platforms" id="platforms"></div>
+ <div class="platforms" id="platforms">
+  <label class="platform"><input type="checkbox" checked value="GitHub" id="p0"><span>GitHub · API</span></label>
+  <label class="platform"><input type="checkbox" checked value="Reddit" id="p1"><span>Reddit · manual</span></label>
+  <label class="platform"><input type="checkbox" checked value="YouTube" id="p2"><span>YouTube · manual</span></label>
+  <label class="platform"><input type="checkbox" checked value="Instagram" id="p3"><span>Instagram · manual</span></label>
+  <label class="platform"><input type="checkbox" checked value="TikTok" id="p4"><span>TikTok · manual</span></label>
+  <label class="platform"><input type="checkbox" checked value="X (Twitter)" id="p5"><span>X (Twitter) · manual</span></label>
+  <label class="platform"><input type="checkbox" checked value="Twitch" id="p6"><span>Twitch · manual</span></label>
+  <label class="platform"><input type="checkbox" checked value="Pinterest" id="p7"><span>Pinterest · manual</span></label>
+ </div>
  <div class="row"><button type="button" id="search">Verificar selecionadas</button><button type="button" class="secondary" id="reset">Limpar</button></div>
  <p class="note">Use somente para verificar suas próprias contas ou contas cuja análise foi autorizada. Não tente contornar bloqueios nem acessar conteúdo privado.</p>
  <div class="info"><b>Consulta automática:</b> GitHub, pela API REST pública oficial. Nas outras plataformas, a confirmação é manual nesta versão. APIs oficiais de vários serviços exigem autenticação, credenciais ou permissões específicas; não é seguro colocar chaves secretas dentro deste site público.</div>
@@ -86,7 +95,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
  <div class="info"><b>Privacidade:</b> use apenas para conteúdo público e legítimo. Não procure nem reúna endereço, telefone, documentos, localização ou outros dados privados de pessoas. Pessoas com nomes iguais podem ser diferentes.</div>
  <p class="search-help">Pesquisa fornecida pela Brave Search API. Os resultados podem não corresponder à pessoa pretendida.</p>
 </section>
-<footer>G3TREIS V0.7 · GitHub consultado pela API REST pública com leitura de limite e espera temporária · Full Name Search via backend configurável e Brave Search API. Encontrar uma página não comprova identidade.</footer>
+<footer>G3TREIS V0.7.3 · GitHub consultado pela API REST pública com leitura de limite e espera temporária · Full Name Search via backend configurável e Brave Search API. Encontrar uma página não comprova identidade.</footer>
 </main>
 <script>
 (()=>{
@@ -103,7 +112,7 @@ const platforms=[
 ];
 const $=id=>document.getElementById(id);let records=[];
 const GOOGLE_CSE_DEFAULT_ID=''; // Depois de criar o mecanismo, o ID pode ser colocado aqui para todos os visitantes.
-platforms.forEach((p,i)=>{const lab=document.createElement('label');lab.className='platform';const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.value=p.name;cb.id='p'+i;const span=document.createElement('span');span.textContent=p.name+(p.automatic?' · API':' · manual');lab.append(cb,span);$('platforms').append(lab)});
+// As opções já existem no HTML para continuarem visíveis mesmo se o JavaScript falhar.
 const existenceOptions=['Aguardando verificação manual','Conta encontrada','Não localizada manualmente','Indisponível / bloqueada','Não verificado'];
 const visibilityOptions=['Não confirmada','Pública','Privada','Não se aplica'];
 function stats(){$('total').textContent=records.length;$('found').textContent=records.filter(r=>r.existence==='Conta encontrada').length;$('pending').textContent=records.filter(r=>['Aguardando verificação manual','Não verificado'].includes(r.existence)).length}
@@ -177,14 +186,3 @@ $('saveSearchApi').addEventListener('click',()=>{
  if(!value){alert('Cole o endereço HTTPS do backend.');return}
  try{const u=new URL(value);if(u.protocol!=='https:')throw new Error('https');}catch(e){alert('Informe um endereço HTTPS válido do Cloudflare Worker.');return}
  try { localStorage.setItem('g3treis_search_api_url',value); } catch (_) { $('nameStatus').textContent='Endereço válido, mas o navegador não permitiu salvá-lo. Ele ficará preenchido apenas nesta página.'; }
- $('searchApiUrl').value=value;
- if (!$('nameStatus').textContent.startsWith('Endereço válido')) $('nameStatus').textContent='Endereço do backend salvo neste navegador.';
-});
-function renderNameResults(items){
- const root=$('nameResults');root.innerHTML='';
- if(!items.length){root.innerHTML='<div class="empty">Nenhum resultado retornado para essa consulta.</div>';return}
- items.forEach(item=>{
-  const card=document.createElement('article');card.className='name-result';
-  const title=document.createElement('h3');title.textContent=item.title||'Resultado sem título';
-  const url=document.createElement('div');url.className='url';url.textContent=item.displayUrl||item.url||'';
-  cons
