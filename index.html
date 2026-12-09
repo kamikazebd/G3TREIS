@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>G3TREIS — Username Checker</title>
+<title>G3TREIS — V0.5</title>
 <style>
 :root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#181818;--line:#2b2b2b;--muted:#999;--white:#f5f5f5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,sans-serif}
@@ -31,6 +31,7 @@ button.secondary{background:transparent;color:#eee;border-color:#444}button:disa
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px}
 .num{font-size:23px;font-weight:750}.caption{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.08em}
 .empty{color:#777;text-align:center;padding:20px 4px;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:transparent;color:#eee;border-color:#444}.tab.active{background:#eee;color:#080808;border-color:#eee}.panel[hidden]{display:none}.search-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.search-links a{display:block;text-align:center}.rate{font-size:12px;color:#aaa;margin-top:10px;line-height:1.5}
 .info{border:1px solid #383838;background:#151515;border-radius:9px;padding:11px 12px;color:#aaa;font-size:12px;margin-top:12px}
 footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#777;font-size:11px}
 @media(min-width:600px){.platforms{grid-template-columns:repeat(4,1fr)}.card{padding:20px}.result-actions{grid-template-columns:auto 1fr}.fields{max-width:520px}}
@@ -39,8 +40,10 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 </head>
 <body>
 <main class="wrap">
-<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">USERNAME CHECKER · V0.4</div></header>
+<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">G3TREIS · V0.5</div></header>
 <div class="eyebrow">Public profile discovery</div>
+<nav class="tabs" aria-label="Ferramentas"><button class="tab active" data-tab="usernames">Username Checker</button><button class="tab" data-tab="names">Full Name Search</button></nav>
+<div class="panel" id="panel-usernames">
 <h1>Username Checker</h1>
 <p class="sub">Separe existência da conta e visibilidade do perfil. A consulta automática só é usada quando há uma API pública adequada.</p>
 
@@ -52,6 +55,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
  <div class="row"><button id="search">Verificar selecionadas</button><button class="secondary" id="reset">Limpar</button></div>
  <p class="note">Use somente para verificar suas próprias contas ou contas cuja análise foi autorizada. Não tente contornar bloqueios nem acessar conteúdo privado.</p>
  <div class="info"><b>Consulta automática:</b> GitHub, pela API REST pública oficial. Nas outras plataformas, a confirmação é manual nesta versão. APIs oficiais de vários serviços exigem autenticação, credenciais ou permissões específicas; não é seguro colocar chaves secretas dentro deste site público.</div>
+ <div class="rate" id="rateInfo" aria-live="polite">Limite GitHub: ainda não consultado nesta sessão.</div>
 </section>
 
 <section class="card">
@@ -64,8 +68,18 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
  <div id="results" class="empty">Insira um username e inicie a verificação.</div>
  <div class="row"><button id="export" class="secondary">Exportar relatório JSON</button></div>
 </section>
-
-<footer>G3TREIS V0.4 · GitHub consultado pela API REST pública · Demais plataformas por confirmação manual · Sem backend, login ou armazenamento persistente. Encontrar um perfil não comprova identidade. A visibilidade pode não ser aplicável ou verificável em todas as plataformas.</footer>
+</div>
+<section class="panel card" id="panel-names" hidden>
+ <div class="eyebrow" style="margin-top:0">02 / Full Name Search</div>
+ <h2 style="margin:0 0 8px;font-size:22px">Pesquisa em fontes públicas</h2>
+ <p class="sub">Abra pesquisas em mecanismos públicos e páginas de plataformas. Os resultados são exibidos pelos próprios serviços; o G3TREIS não coleta nem armazena páginas.</p>
+ <label for="fullname">Nome completo</label>
+ <input id="fullname" maxlength="100" autocomplete="off" placeholder="Ex.: Nome Sobrenome">
+ <div class="row"><button id="nameSearch">Gerar pesquisas</button><button class="secondary" id="clearName">Limpar</button></div>
+ <div id="nameLinks" class="search-links"></div>
+ <div class="info"><b>Uso responsável:</b> use para localizar páginas públicas de pessoas que autorizaram a pesquisa ou figuras públicas. Um nome pode pertencer a várias pessoas. Confira o contexto antes de associar resultados. Esta função não procura endereço, telefone, documentos, localização, dados financeiros, informações privadas ou credenciais.</div>
+</section>
+<footer>G3TREIS V0.5 · GitHub consultado pela API REST pública com leitura de limite e espera temporária · Full Name Search abre pesquisas públicas sem coletar resultados · Sem backend, login ou armazenamento persistente. Encontrar um perfil não comprova identidade.</footer>
 </main>
 <script>
 (()=>{
@@ -102,19 +116,33 @@ function render(){
   fields.append(f1,f2);actions.append(fields);p.append(head,desc,actions);root.append(p);
  });stats()
 }
+let githubCooldownUntil=0;
+function updateRate(message){$('rateInfo').textContent=message}
+function formatWait(seconds){const m=Math.floor(seconds/60),s=seconds%60;return m?`${m} min ${s} s`:`${s} s`}
 async function checkGithub(r){
+ const now=Math.floor(Date.now()/1000);
+ if(now<githubCooldownUntil){const wait=githubCooldownUntil-now;r.existence='Aguardando limite liberar';r.detail=`A API está em espera temporária. Tente novamente em aproximadamente ${formatWait(wait)}.`;updateRate(`GitHub em espera: ${formatWait(wait)} restantes. Não serão feitas novas consultas durante esse período.`);return}
  try{
   const response=await fetch(`https://api.github.com/users/${encodeURIComponent(r.username)}`,{headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+  const remaining=response.headers.get('X-RateLimit-Remaining');
+  const reset=response.headers.get('X-RateLimit-Reset');
+  const retry=response.headers.get('Retry-After');
+  if(remaining!==null)updateRate(`Limite GitHub informado pela API: ${remaining} requisições restantes nesta janela${reset?`; reinicia às ${new Date(Number(reset)*1000).toLocaleTimeString('pt-BR')}`:''}.`);
   if(response.status===200){const data=await response.json();r.existence='Conta encontrada';r.visibility='Pública';r.detail=`A API pública oficial retornou o perfil ${data.login}. Isso não confirma a identidade da pessoa.`}
   else if(response.status===404){r.existence='Não localizada pela API';r.visibility='Não confirmada';r.detail='A API não retornou esse usuário. Isso não garante que o nome esteja disponível para cadastro.'}
-  else if(response.status===403||response.status===429){r.existence='Indisponível / bloqueada';r.visibility='Não confirmada';r.detail='A API limitou ou recusou a consulta. Aguarde e tente novamente mais tarde.'}
+  else if(response.status===403||response.status===429){
+   let seconds=retry?Math.max(1,Number(retry)):0;
+   if(!seconds&&reset)seconds=Math.max(1,Number(reset)-now);
+   if(!seconds)seconds=60;
+   githubCooldownUntil=now+seconds;r.existence='Limite temporário atingido';r.visibility='Não confirmada';r.detail=`GitHub recusou a consulta (HTTP ${response.status}). Aguarde aproximadamente ${formatWait(seconds)} antes de tentar novamente.`;updateRate(`Limite atingido. Próxima tentativa permitida em aproximadamente ${formatWait(seconds)}. O site não repetirá a consulta automaticamente.`)
+  }
   else{r.existence='Indisponível / bloqueada';r.visibility='Não confirmada';r.detail=`A API respondeu com HTTP ${response.status}; não é possível concluir se a conta existe.`}
  }catch(e){r.existence='Indisponível / bloqueada';r.visibility='Não confirmada';r.detail='Falha de rede ou bloqueio do navegador (incluindo possível CORS). Use o link para conferir manualmente.'}
 }
 $('search').addEventListener('click',async()=>{
  const u=$('username').value.trim().replace(/^@/,'');if(!u){alert('Digite um username.');return}
  if(!/^[A-Za-z0-9._-]{1,50}$/.test(u)){alert('Use apenas letras, números, ponto, hífen ou underline.');return}
- const chosen=platforms.filter((p,i)=>$('p'+i).checked);if(!chosen.length){alert('Selecione ao menos uma plataforma.');return}
+ const chosen=platforms.filter((p,i)=>$('p'+i).checked);if(!chosen.length){alert('Selecione ao menos uma plataforma.');return}if(chosen.some(p=>p.automatic)&&Math.floor(Date.now()/1000)<githubCooldownUntil){alert('A consulta do GitHub está em espera temporária. Aguarde o tempo indicado. Você ainda pode consultar outras plataformas manualmente.');return}
  records=chosen.map(p=>({platform:p.name,username:u,url:p.url(u),existence:p.valid(u)?(p.automatic?'Consultando API…':'Aguardando verificação manual'):'Formato possivelmente inválido',visibility:'Não confirmada',detail:p.valid(u)?(p.automatic?'Consultando API pública oficial…':'Abra o perfil e registre separadamente a existência e a visibilidade.'): 'O username não corresponde ao formato aceito pela plataforma.',automatic:!!p.automatic}));
  render();const btn=$('search');btn.disabled=true;btn.textContent='Consultando…';
  for(const r of records){if(r.automatic&&r.existence==='Consultando API…'){await checkGithub(r);render()}}
@@ -123,9 +151,21 @@ $('search').addEventListener('click',async()=>{
 $('reset').addEventListener('click',()=>{$('username').value='';records=[];render()});
 $('export').addEventListener('click',()=>{
  if(!records.length){alert('Gere consultas antes de exportar.');return}
- const data={product:'G3TREIS Username Checker',version:'0.4',generatedAt:new Date().toISOString(),scope:'GitHub consultado pela API REST pública oficial; demais plataformas registradas manualmente. Existência e visibilidade são campos separados. Não confirma identidade.',username:$('username').value.trim(),results:records};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g3treis-username-report-v0.4.json';a.click();URL.revokeObjectURL(a.href)
+ const data={product:'G3TREIS Username Checker',version:'0.5',generatedAt:new Date().toISOString(),scope:'GitHub consultado pela API REST pública oficial; demais plataformas registradas manualmente. Existência e visibilidade são campos separados. Não confirma identidade.',username:$('username').value.trim(),results:records};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g3treis-username-report-v0.5.json';a.click();URL.revokeObjectURL(a.href)
 });
+document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===button));
+ $('panel-usernames').hidden=button.dataset.tab!=='usernames';$('panel-names').hidden=button.dataset.tab!=='names';
+}));
+$('nameSearch').addEventListener('click',()=>{
+ const name=$('fullname').value.trim();if(name.length<3){alert('Digite um nome com pelo menos 3 caracteres.');return}
+ const q=encodeURIComponent('"'+name+'"');const targets=[
+  ['Google','https://www.google.com/search?q='+q],['Bing','https://www.bing.com/search?q='+q],['DuckDuckGo','https://duckduckgo.com/?q='+q],
+  ['GitHub','https://github.com/search?q='+encodeURIComponent(name)+'&type=users'],['YouTube','https://www.youtube.com/results?search_query='+encodeURIComponent(name)],['Reddit','https://www.reddit.com/search/?q='+encodeURIComponent(name)]
+ ];const root=$('nameLinks');root.innerHTML='';targets.forEach(([label,url])=>{const a=document.createElement('a');a.className='open';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Pesquisar no '+label;root.append(a)})
+});
+$('clearName').addEventListener('click',()=>{$('fullname').value='';$('nameLinks').innerHTML=''});
 render();
 })();
 </script>
