@@ -41,9 +41,9 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 </head>
 <body>
 <main class="wrap">
-<header><div class="brand"><svg class="detective" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 13.5 11 6h18l4 7.5H7Z"/><path d="M4 15.5h32"/><path d="M11 21c2.2-2.4 5.2-2.4 7.4 0M21.6 21c2.2-2.4 5.2-2.4 7.4 0"/><path d="M18.4 22h3.2M13 27l7 4 7-4M12 34l8-3 8 3"/></svg><div class="logo">G3TREIS<span style="color:#888">_</span></div></div><div class="tag">G3TREIS OSINT · V1.0</div></header>
+<header><div class="brand"><svg class="detective" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 13.5 11 6h18l4 7.5H7Z"/><path d="M4 15.5h32"/><path d="M11 21c2.2-2.4 5.2-2.4 7.4 0M21.6 21c2.2-2.4 5.2-2.4 7.4 0"/><path d="M18.4 22h3.2M13 27l7 4 7-4M12 34l8-3 8 3"/></svg><div class="logo">G3TREIS<span style="color:#888">_</span></div></div><div class="tag">G3TREIS OSINT · V1.1</div></header>
 <div class="eyebrow">Public research & security tools</div>
-<nav class="tabs" aria-label="Ferramentas"><button type="button" class="tab active" data-tab="usernames">Username Checker</button><button type="button" class="tab" data-tab="passwords">Password Leak Checker</button><button type="button" class="tab" data-tab="dns">Domain &amp; DNS Lookup</button><button type="button" class="tab" data-tab="ip">IP Lookup</button></nav>
+<nav class="tabs" aria-label="Ferramentas"><button type="button" class="tab active" data-tab="usernames">Username Checker</button><button type="button" class="tab" data-tab="passwords">Password Leak Checker</button><button type="button" class="tab" data-tab="dns">Domain &amp; DNS Lookup</button><button type="button" class="tab" data-tab="ip">IP Lookup</button><button type="button" class="tab" data-tab="name">Public Name</button><button type="button" class="tab" data-tab="profiles">Profile Finder</button><button type="button" class="tab" data-tab="mentions">Mentions</button><button type="button" class="tab" data-tab="whois">WHOIS</button><button type="button" class="tab" data-tab="cnpj">CNPJ</button></nav>
 <div class="panel" id="panel-usernames">
 <h1>Username Checker</h1>
 <p class="sub">Separe existência da conta e visibilidade do perfil. A consulta automática só é usada quando há uma API pública adequada.</p>
@@ -117,7 +117,41 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
  <div class="info"><b>Privacidade e precisão:</b> a consulta usa o serviço público ipwho.is. A localização exibida é aproximada e pode indicar a região do provedor, não a localização exata de uma pessoa. O endereço consultado é enviado ao serviço para obter os dados.</div>
  <p class="search-help">Nesta versão, a entrada manual aceita IPv4 público. Endereços privados, locais ou reservados não são consultados.</p>
 </section>
-<footer>G3TREIS OSINT V1.0 · Username Checker, Password Leak Checker, Domain &amp; DNS Lookup e IP Lookup. Consultas limitadas a fontes públicas e dados de rede.</footer>
+
+<section class="panel card" id="panel-name" hidden>
+ <div class="eyebrow" style="margin-top:0">05 / Public information</div><h2 style="margin:0 0 8px;font-size:22px">Public Name Search</h2>
+ <p class="sub">Pesquisa páginas públicas profissionais ou institucionais associadas a um nome. Não é uma ferramenta para localizar pessoas privadas.</p>
+ <label for="publicName">Nome ou identificação profissional/institucional</label><input id="publicName" maxlength="100" autocomplete="off" placeholder="ex.: nome de um porta-voz público">
+ <div class="row"><button type="button" id="searchPublicName">Pesquisar páginas públicas</button><button type="button" class="secondary" id="clearPublicName">Limpar</button></div><div id="publicNameLinks" aria-live="polite"></div>
+ <div class="info">A pesquisa abre resultados do Google limitados a páginas institucionais e profissionais públicas. Não confirma identidade nem deve ser usada para procurar endereço, telefone, familiares ou dados privados.</div>
+</section>
+<section class="panel card" id="panel-profiles" hidden>
+ <div class="eyebrow" style="margin-top:0">06 / Public profiles</div><h2 style="margin:0 0 8px;font-size:22px">Public Profile Finder</h2>
+ <p class="sub">Gera atalhos para procurar um username em plataformas que exibem perfis públicos.</p>
+ <label for="profileUsername">Username (sem @)</label><input id="profileUsername" maxlength="50" autocomplete="off" placeholder="ex.: exemplo_usuario">
+ <div class="row"><button type="button" id="findProfiles">Gerar pesquisas</button><button type="button" class="secondary" id="clearProfiles">Limpar</button></div><div id="profileLinks" aria-live="polite"></div>
+ <div class="info">Os links abrem pesquisas públicas nas plataformas. Resultados podem ser homônimos e não comprovam que perfis diferentes pertencem à mesma pessoa. Não tente acessar contas privadas.</div>
+</section>
+<section class="panel card" id="panel-mentions" hidden>
+ <div class="eyebrow" style="margin-top:0">07 / Public mentions</div><h2 style="margin:0 0 8px;font-size:22px">Public Mentions Search</h2>
+ <p class="sub">Encontre notícias e páginas públicas que mencionem uma empresa, organização, projeto ou marca.</p>
+ <label for="mentionQuery">Empresa, organização, projeto ou marca</label><input id="mentionQuery" maxlength="100" autocomplete="off" placeholder="ex.: exemplo tecnologia">
+ <div class="row"><button type="button" id="searchMentions">Pesquisar menções</button><button type="button" class="secondary" id="clearMentions">Limpar</button></div><div id="mentionLinks" aria-live="polite"></div>
+ <div class="info">Pesquisa externa em páginas públicas. Não use esta ferramenta para compilar informações pessoais sobre indivíduos privados.</div>
+</section>
+<section class="panel card" id="panel-whois" hidden>
+ <div class="eyebrow" style="margin-top:0">08 / Domain intelligence</div><h2 style="margin:0 0 8px;font-size:22px">WHOIS / RDAP Lookup</h2>
+ <p class="sub">Consulte dados públicos de registro de um domínio.</p><label for="whoisDomain">Domínio</label><input id="whoisDomain" maxlength="253" autocomplete="off" placeholder="ex.: example.com">
+ <div class="row"><button type="button" id="lookupWhois">Consultar WHOIS</button><button type="button" class="secondary" id="clearWhois">Limpar</button></div><div id="whoisStatus" class="rate" aria-live="polite">Digite um domínio para consultar o registro público.</div><div id="whoisResults" aria-live="polite"></div>
+ <div class="info">Usa RDAP público. Alguns dados do titular podem estar ocultos por proteção de privacidade. A consulta não revela necessariamente a identidade de quem opera o site.</div>
+</section>
+<section class="panel card" id="panel-cnpj" hidden>
+ <div class="eyebrow" style="margin-top:0">09 / Company records</div><h2 style="margin:0 0 8px;font-size:22px">CNPJ Lookup</h2>
+ <p class="sub">Consulte dados cadastrais públicos de uma empresa brasileira.</p><label for="cnpjNumber">CNPJ (14 dígitos)</label><input id="cnpjNumber" maxlength="18" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00">
+ <div class="row"><button type="button" id="lookupCnpj">Consultar CNPJ</button><button type="button" class="secondary" id="clearCnpj">Limpar</button></div><div id="cnpjStatus" class="rate" aria-live="polite">Digite um CNPJ válido para consultar.</div><div id="cnpjResults" aria-live="polite"></div>
+ <div class="info">Consulta cadastral de pessoa jurídica por serviço público. Exibe informações empresariais, não dados privados de pessoas físicas.</div>
+</section>
+<footer>G3TREIS OSINT V1.1 · Username Checker, Password Leak Checker, DNS, IP, buscas públicas, WHOIS e CNPJ. Consultas limitadas a fontes públicas.</footer>
 </main>
-<script src="./app.js?v=10"></script>
+<script src="./app.js?v=11"></script>
 </body></html>
