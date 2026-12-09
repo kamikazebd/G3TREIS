@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<title>G3TREIS — V0.5</title>
+<title>G3TREIS — V0.6</title>
 <style>
 :root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#181818;--line:#2b2b2b;--muted:#999;--white:#f5f5f5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,sans-serif}
@@ -33,6 +33,7 @@ button.secondary{background:transparent;color:#eee;border-color:#444}button:disa
 .empty{color:#777;text-align:center;padding:20px 4px;font-size:13px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:transparent;color:#eee;border-color:#444}.tab.active{background:#eee;color:#080808;border-color:#eee}.panel[hidden]{display:none}.search-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.search-links a{display:block;text-align:center}.rate{font-size:12px;color:#aaa;margin-top:10px;line-height:1.5}
 .info{border:1px solid #383838;background:#151515;border-radius:9px;padding:11px 12px;color:#aaa;font-size:12px;margin-top:12px}
+.google-mount{margin-top:16px;min-height:30px;overflow:hidden;border-radius:9px}.google-mount:empty{display:none}.google-mount .gsc-control-cse{background:transparent;border:0;padding:0}.google-mount .gsc-input-box{border-radius:7px}.google-mount .gsc-search-button-v2{border-radius:7px}.google-mount .gsc-webResult.gsc-result{border-color:#333;background:#111}.google-mount .gs-webResult div.gs-visibleUrl{color:#aaa}.google-mount .gs-webResult .gs-snippet{color:#ccc}
 footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#777;font-size:11px}
 @media(min-width:600px){.platforms{grid-template-columns:repeat(4,1fr)}.card{padding:20px}.result-actions{grid-template-columns:auto 1fr}.fields{max-width:520px}}
 @media(max-width:380px){.fields{grid-template-columns:1fr}}
@@ -40,7 +41,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 </head>
 <body>
 <main class="wrap">
-<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">G3TREIS · V0.5</div></header>
+<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">G3TREIS · V0.6</div></header>
 <div class="eyebrow">Public profile discovery</div>
 <nav class="tabs" aria-label="Ferramentas"><button class="tab active" data-tab="usernames">Username Checker</button><button class="tab" data-tab="names">Full Name Search</button></nav>
 <div class="panel" id="panel-usernames">
@@ -71,15 +72,17 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 </div>
 <section class="panel card" id="panel-names" hidden>
  <div class="eyebrow" style="margin-top:0">02 / Full Name Search</div>
- <h2 style="margin:0 0 8px;font-size:22px">Pesquisa em fontes públicas</h2>
- <p class="sub">Abra pesquisas em mecanismos públicos e páginas de plataformas. Os resultados são exibidos pelos próprios serviços; o G3TREIS não coleta nem armazena páginas.</p>
- <label for="fullname">Nome completo</label>
- <input id="fullname" maxlength="100" autocomplete="off" placeholder="Ex.: Nome Sobrenome">
- <div class="row"><button id="nameSearch">Gerar pesquisas</button><button class="secondary" id="clearName">Limpar</button></div>
- <div id="nameLinks" class="search-links"></div>
- <div class="info"><b>Uso responsável:</b> use para localizar páginas públicas de pessoas que autorizaram a pesquisa ou figuras públicas. Um nome pode pertencer a várias pessoas. Confira o contexto antes de associar resultados. Esta função não procura endereço, telefone, documentos, localização, dados financeiros, informações privadas ou credenciais.</div>
+ <h2 style="margin:0 0 8px;font-size:22px">Google Search</h2>
+ <p class="sub">Pesquise e veja os resultados do Google dentro do G3TREIS, sem precisar sair da página.</p>
+ <label for="googleCx">ID do mecanismo de pesquisa do Google (cx)</label>
+ <input id="googleCx" maxlength="180" autocomplete="off" spellcheck="false" placeholder="Cole aqui o ID do Programmable Search Engine">
+ <div class="row"><button id="saveGoogleCx">Ativar Google</button><button class="secondary" id="clearGoogleCx">Limpar configuração</button></div>
+ <div id="googleStatus" class="rate" aria-live="polite">Google ainda não configurado.</div>
+ <div id="googleMount" class="google-mount"></div>
+ <div class="info"><b>Configuração:</b> crie um Programmable Search Engine no Google e copie o ID (cx). O ID não é uma senha. Ao salvar aqui, ele fica guardado somente neste navegador. Para deixar o Google pré-configurado para todas as pessoas que acessarem o link do G3TREIS, o ID precisa ser inserido no código público do site.</div>
+ <div class="info"><b>Uso responsável:</b> use a busca para conteúdo público e autorizado. Um nome pode pertencer a várias pessoas; não associe resultados sem confirmação. Não use para procurar endereço, telefone, documentos, localização ou outros dados privados.</div>
 </section>
-<footer>G3TREIS V0.5 · GitHub consultado pela API REST pública com leitura de limite e espera temporária · Full Name Search abre pesquisas públicas sem coletar resultados · Sem backend, login ou armazenamento persistente. Encontrar um perfil não comprova identidade.</footer>
+<footer>G3TREIS V0.6 · GitHub consultado pela API REST pública com leitura de limite e espera temporária · Google Programmable Search Engine incorporado · Sem backend ou armazenamento de relatórios. Encontrar uma página não comprova identidade.</footer>
 </main>
 <script>
 (()=>{
@@ -94,6 +97,7 @@ const platforms=[
  {name:'Pinterest',url:u=>`https://www.pinterest.com/${encodeURIComponent(u)}/`,valid:u=>/^[A-Za-z0-9_-]{1,30}$/.test(u),visibility:'private_possible'}
 ];
 const $=id=>document.getElementById(id);let records=[];
+const GOOGLE_CSE_DEFAULT_ID=''; // Depois de criar o mecanismo, o ID pode ser colocado aqui para todos os visitantes.
 platforms.forEach((p,i)=>{const lab=document.createElement('label');lab.className='platform';const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.value=p.name;cb.id='p'+i;const span=document.createElement('span');span.textContent=p.name+(p.automatic?' · API':' · manual');lab.append(cb,span);$('platforms').append(lab)});
 const existenceOptions=['Aguardando verificação manual','Conta encontrada','Não localizada manualmente','Indisponível / bloqueada','Não verificado'];
 const visibilityOptions=['Não confirmada','Pública','Privada','Não se aplica'];
@@ -151,21 +155,38 @@ $('search').addEventListener('click',async()=>{
 $('reset').addEventListener('click',()=>{$('username').value='';records=[];render()});
 $('export').addEventListener('click',()=>{
  if(!records.length){alert('Gere consultas antes de exportar.');return}
- const data={product:'G3TREIS Username Checker',version:'0.5',generatedAt:new Date().toISOString(),scope:'GitHub consultado pela API REST pública oficial; demais plataformas registradas manualmente. Existência e visibilidade são campos separados. Não confirma identidade.',username:$('username').value.trim(),results:records};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g3treis-username-report-v0.5.json';a.click();URL.revokeObjectURL(a.href)
+ const data={product:'G3TREIS Username Checker',version:'0.6',generatedAt:new Date().toISOString(),scope:'GitHub consultado pela API REST pública oficial; demais plataformas registradas manualmente. Existência e visibilidade são campos separados. Não confirma identidade.',username:$('username').value.trim(),results:records};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g3treis-username-report-v0.6.json';a.click();URL.revokeObjectURL(a.href)
 });
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===button));
  $('panel-usernames').hidden=button.dataset.tab!=='usernames';$('panel-names').hidden=button.dataset.tab!=='names';
 }));
-$('nameSearch').addEventListener('click',()=>{
- const name=$('fullname').value.trim();if(name.length<3){alert('Digite um nome com pelo menos 3 caracteres.');return}
- const q=encodeURIComponent('"'+name+'"');const targets=[
-  ['Google','https://www.google.com/search?q='+q],['Bing','https://www.bing.com/search?q='+q],['DuckDuckGo','https://duckduckgo.com/?q='+q],
-  ['GitHub','https://github.com/search?q='+encodeURIComponent(name)+'&type=users'],['YouTube','https://www.youtube.com/results?search_query='+encodeURIComponent(name)],['Reddit','https://www.reddit.com/search/?q='+encodeURIComponent(name)]
- ];const root=$('nameLinks');root.innerHTML='';targets.forEach(([label,url])=>{const a=document.createElement('a');a.className='open';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Pesquisar no '+label;root.append(a)})
+let googleLoaded=false;
+function activateGoogle(cx){
+ const clean=(cx||'').trim();
+ if(!clean){$('googleStatus').textContent='Cole o ID (cx) do seu Programmable Search Engine para ativar a busca.';return}
+ if(!/^[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)?$/.test(clean)){$('googleStatus').textContent='Esse formato de ID não parece válido. Confira o cx no painel do Google.';return}
+ if(googleLoaded){$('googleStatus').textContent='O Google já foi carregado nesta página. Recarregue a página para trocar o mecanismo.';return}
+ $('googleStatus').textContent='Carregando a pesquisa do Google…';
+ $('googleMount').innerHTML='<div class="gcse-search"></div>';
+ const script=document.createElement('script');script.async=true;script.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(clean);
+ script.onload=()=>{$('googleStatus').textContent='Google ativado. Faça sua pesquisa no campo abaixo; os resultados aparecerão aqui.';googleLoaded=true};
+ script.onerror=()=>{$('googleStatus').textContent='Não foi possível carregar o Google. Confira o ID (cx), a conexão e as configurações do mecanismo.';$('googleMount').innerHTML='';};
+ document.head.appendChild(script);
+}
+const savedGoogleCx=GOOGLE_CSE_DEFAULT_ID||localStorage.getItem('g3treis_google_cx')||'';
+$('googleCx').value=savedGoogleCx;
+$('saveGoogleCx').addEventListener('click',()=>{
+ const cx=$('googleCx').value.trim();if(!cx){alert('Cole o ID (cx) do Programmable Search Engine.');return}
+ if(!/^[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)?$/.test(cx)){alert('O ID não parece válido. Confira o valor no painel do Google.');return}
+ localStorage.setItem('g3treis_google_cx',cx);activateGoogle(cx);
 });
-$('clearName').addEventListener('click',()=>{$('fullname').value='';$('nameLinks').innerHTML=''});
+$('clearGoogleCx').addEventListener('click',()=>{
+ localStorage.removeItem('g3treis_google_cx');$('googleCx').value='';$('googleMount').innerHTML='';$('googleStatus').textContent='Configuração local removida. Recarregue a página para reiniciar o mecanismo, se necessário.';
+});
+if(savedGoogleCx){$('googleStatus').textContent='ID encontrado neste navegador. Abra a aba Full Name Search e toque em Ativar Google.'}
+
 render();
 })();
 </script>
