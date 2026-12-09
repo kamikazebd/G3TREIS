@@ -1,4 +1,3 @@
-
 (function () {
   function byId(id) { return document.getElementById(id); }
 
@@ -10,12 +9,21 @@
   function setTab(name) {
     var tabs = document.querySelectorAll('[data-tab]');
     var i;
+
     for (i = 0; i < tabs.length; i++) {
-      tabs[i].className = tabs[i].className.replace(/\bactive\b/g, '').replace(/\s+/g, ' ').replace(/^ | $/g, '');
-      if (tabs[i].getAttribute('data-tab') === name) tabs[i].className += ' active';
+      tabs[i].className = tabs[i].className
+        .replace(/\bactive\b/g, '')
+        .replace(/\s+/g, ' ')
+        .replace(/^ | $/g, '');
+
+      if (tabs[i].getAttribute('data-tab') === name) {
+        tabs[i].className += ' active';
+      }
     }
+
     byId('panel-usernames').hidden = name !== 'usernames';
     byId('panel-passwords').hidden = name !== 'passwords';
+    byId('panel-dns').hidden = name !== 'dns';
   }
 
   var platformData = [
@@ -33,11 +41,18 @@
 
   function updateStats() {
     byId('total').textContent = records.length;
+
     var found = 0, pending = 0, i;
+
     for (i=0;i<records.length;i++) {
       if (records[i].existence === 'Conta encontrada') found++;
-      if (records[i].existence.indexOf('Aguardando') === 0 || records[i].existence === 'Não verificado') pending++;
+
+      if (
+        records[i].existence.indexOf('Aguardando') === 0 ||
+        records[i].existence === 'Não verificado'
+      ) pending++;
     }
+
     byId('found').textContent = found;
     byId('pending').textContent = pending;
   }
@@ -45,6 +60,7 @@
   function render() {
     var root = byId('results');
     root.innerHTML = '';
+
     if (!records.length) {
       root.className = 'empty';
       root.textContent = 'Insira um username e inicie a verificação.';
@@ -53,6 +69,7 @@
     }
 
     root.className = '';
+
     var i;
 
     for (i=0;i<records.length;i++) {
@@ -93,6 +110,7 @@
           fields.className='fields';
 
           var select=document.createElement('select');
+
           var opts=[
             'Aguardando verificação manual',
             'Conta encontrada',
@@ -102,6 +120,7 @@
           ];
 
           var j;
+
           for(j=0;j<opts.length;j++){
             var op=document.createElement('option');
             op.value=opts[j];
@@ -110,6 +129,7 @@
           }
 
           select.value=r.existence;
+
           select.onchange=function(){
             r.existence=select.value;
             render();
@@ -118,7 +138,13 @@
           fields.appendChild(select);
 
           var visibility=document.createElement('select');
-          var vis=['Não confirmada','Pública','Privada','Não se aplica'];
+
+          var vis=[
+            'Não confirmada',
+            'Pública',
+            'Privada',
+            'Não se aplica'
+          ];
 
           for(j=0;j<vis.length;j++){
             var ov=document.createElement('option');
@@ -128,12 +154,14 @@
           }
 
           visibility.value=r.visibility;
+
           visibility.onchange=function(){
             r.visibility=visibility.value;
           };
 
           fields.appendChild(visibility);
           actions.appendChild(fields);
+
         } else {
           var info=document.createElement('span');
           info.className='note';
@@ -144,6 +172,7 @@
         card.appendChild(head);
         card.appendChild(desc);
         card.appendChild(actions);
+
         root.appendChild(card);
       })(records[i]);
     }
@@ -152,7 +181,9 @@
   }
 
   function searchUsers() {
-    var username=byId('username').value.replace(/^@/,'').replace(/^\s+|\s+$/g,'');
+    var username=byId('username').value
+      .replace(/^@/,'')
+      .replace(/^\s+|\s+$/g,'');
 
     if(!username){
       window.alert('Digite um username.');
@@ -185,9 +216,15 @@
         platform:p.name,
         username:username,
         url:p.url(username),
-        existence:valid?(p.auto?'Consultando API…':'Aguardando verificação manual'):'Formato possivelmente inválido',
+        existence:valid
+          ? (p.auto?'Consultando API…':'Aguardando verificação manual')
+          : 'Formato possivelmente inválido',
         visibility:'Não confirmada',
-        detail:valid?(p.auto?'Consultando API pública oficial…':'Abra o perfil e registre o resultado da verificação.'):'O username pode não corresponder ao formato aceito.',
+        detail:valid
+          ? (p.auto
+            ? 'Consultando API pública oficial…'
+            : 'Abra o perfil e registre o resultado da verificação.')
+          : 'O username pode não corresponder ao formato aceito.',
         auto:!!p.auto
       });
     }
@@ -216,8 +253,16 @@
 
       var xhr=new XMLHttpRequest();
 
-      xhr.open('GET','https://api.github.com/users/'+encodeURIComponent(r.username),true);
-      xhr.setRequestHeader('Accept','application/vnd.github+json');
+      xhr.open(
+        'GET',
+        'https://api.github.com/users/'+encodeURIComponent(r.username),
+        true
+      );
+
+      xhr.setRequestHeader(
+        'Accept',
+        'application/vnd.github+json'
+      );
 
       xhr.onreadystatechange=function(){
         if(xhr.readyState!==4) return;
@@ -232,12 +277,12 @@
             r.existence='Não verificado';
             r.detail='Resposta inválida da API.';
           }
-        }
-        else if(xhr.status===404){
+
+        } else if(xhr.status===404){
           r.existence='Não localizada pela API';
           r.detail='A API não retornou esse usuário; isso não garante disponibilidade do nome.';
-        }
-        else{
+
+        } else {
           r.existence='Indisponível / bloqueada';
           r.detail='A API respondeu HTTP '+xhr.status+'. Não foi possível confirmar.';
         }
@@ -273,7 +318,11 @@
       results:records
     };
 
-    var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    var blob=new Blob(
+      [JSON.stringify(data,null,2)],
+      {type:'application/json'}
+    );
+
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
 
@@ -312,7 +361,12 @@
 
     try {
       var bytes = new TextEncoder().encode(password);
-      var digest = await window.crypto.subtle.digest('SHA-1', bytes);
+
+      var digest = await window.crypto.subtle.digest(
+        'SHA-1',
+        bytes
+      );
+
       var hashArray = Array.from(new Uint8Array(digest));
 
       var hash = hashArray.map(function(b) {
@@ -324,13 +378,16 @@
 
       status.textContent = 'Consultando a base de senhas expostas…';
 
-      var response = await fetch('https://api.pwnedpasswords.com/range/' + prefix, {
-        method: 'GET',
-        headers: { 'Add-Padding': 'true' },
-        cache: 'no-store',
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer'
-      });
+      var response = await fetch(
+        'https://api.pwnedpasswords.com/range/' + prefix,
+        {
+          method: 'GET',
+          headers: { 'Add-Padding': 'true' },
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer'
+        }
+      );
 
       if (!response.ok) {
         throw new Error('A API respondeu HTTP ' + response.status + '.');
@@ -343,7 +400,10 @@
       for (var i = 0; i < lines.length; i++) {
         var parts = lines[i].trim().split(':');
 
-        if (parts.length === 2 && parts[0].toUpperCase() === suffix) {
+        if (
+          parts.length === 2 &&
+          parts[0].toUpperCase() === suffix
+        ) {
           count = parseInt(parts[1], 10) || 0;
           break;
         }
@@ -362,6 +422,7 @@
           ' vez(es) nos registros consultados. Não a utilize; se for uma senha real sua, troque-a nos serviços em que aparece.';
 
         status.textContent = 'Verificação concluída.';
+
       } else {
         box.style.borderColor = '#39734d';
 
@@ -387,43 +448,258 @@
     }
   }
 
-  try {
-    byId('search').onclick=searchUsers;
+  function normalizeDomain(raw) {
+    var value = raw.trim();
 
-    byId('reset').onclick=function(){
-      byId('username').value='';
-      records=[];
+    if (!value) {
+      throw new Error('Digite um domínio.');
+    }
+
+    if (!/^https?:\/\//i.test(value)) {
+      value = 'https://' + value;
+    }
+
+    var parsed;
+
+    try {
+      parsed = new URL(value);
+    } catch (e) {
+      throw new Error('Domínio inválido. Confira o endereço digitado.');
+    }
+
+    if (
+      parsed.protocol !== 'https:' &&
+      parsed.protocol !== 'http:'
+    ) {
+      throw new Error('Use um domínio web válido.');
+    }
+
+    var host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+
+    if (
+      !host ||
+      host.length > 253 ||
+      host.indexOf('.') < 1 ||
+      /^\d+(\.\d+){3}$/.test(host) ||
+      host === 'localhost'
+    ) {
+      throw new Error('Informe um nome de domínio, como exemplo.com, e não um IP ou endereço local.');
+    }
+
+    var labels = host.split('.');
+
+    for (var i = 0; i < labels.length; i++) {
+      if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(labels[i])) {
+        throw new Error('O domínio contém um formato inválido.');
+      }
+    }
+
+    return host;
+  }
+
+  function dnsTypeName(type) {
+    return ({
+      A:'IPv4 (A)',
+      AAAA:'IPv6 (AAAA)',
+      MX:'E-mail (MX)',
+      NS:'Nameservers (NS)',
+      TXT:'Texto (TXT)',
+      CAA:'Autoridades de certificado (CAA)'
+    })[type] || type;
+  }
+
+  function lookupDns() {
+    var input = byId('dnsDomain');
+    var status = byId('dnsStatus');
+    var root = byId('dnsResults');
+    var button = byId('lookupDns');
+
+    var domain;
+
+    try {
+      domain = normalizeDomain(input.value);
+    } catch (error) {
+      status.textContent = error.message;
+      root.innerHTML = '';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Consultando…';
+
+    status.textContent =
+      'Consultando seis tipos de registro para ' + domain + '…';
+
+    root.innerHTML = '';
+
+    var types = ['A','AAAA','MX','NS','TXT','CAA'];
+
+    var requests = types.map(function(type) {
+      var url =
+        'https://dns.google/resolve?name=' +
+        encodeURIComponent(domain) +
+        '&type=' + type;
+
+      return fetch(url, {
+        method:'GET',
+        headers:{'Accept':'application/dns-json'},
+        cache:'no-store',
+        credentials:'omit',
+        referrerPolicy:'no-referrer'
+      })
+      .then(function(response) {
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+
+        return response.json();
+      })
+      .then(function(data) {
+        return {type:type, data:data};
+      })
+      .catch(function(error) {
+        return {type:type, error:error};
+      });
+    });
+
+    Promise.all(requests).then(function(items) {
+      var total = 0;
+      var failed = 0;
+
+      items.forEach(function(item) {
+        var card = document.createElement('div');
+        card.className = 'result';
+
+        var head = document.createElement('div');
+        head.className = 'result-head';
+
+        var title = document.createElement('strong');
+        title.textContent = dnsTypeName(item.type);
+
+        var badge = document.createElement('span');
+        badge.className = 'status';
+
+        var body = document.createElement('div');
+
+        if (item.error) {
+          failed++;
+          badge.textContent = 'Falha na consulta';
+          body.className = 'note';
+          body.textContent = 'Não foi possível consultar este tipo de registro agora.';
+
+        } else {
+          var answers = item.data.Answer || [];
+
+          if (answers.length) {
+            badge.textContent = answers.length + ' registro(s)';
+
+            answers.forEach(function(answer) {
+              total++;
+
+              var line = document.createElement('p');
+
+              line.textContent =
+                answer.data + '  ·  TTL ' + answer.TTL + 's';
+
+              body.appendChild(line);
+            });
+
+          } else {
+            badge.textContent =
+              item.data.Status === 3
+                ? 'Domínio sem resposta (NXDOMAIN)'
+                : 'Sem registros encontrados';
+
+            body.className = 'note';
+
+            body.textContent =
+              item.data.Status === 3
+                ? 'O resolvedor informou que o nome não existe no DNS.'
+                : 'Não foram retornados registros deste tipo.';
+          }
+        }
+
+        head.appendChild(title);
+        head.appendChild(badge);
+
+        card.appendChild(head);
+        card.appendChild(body);
+
+        root.appendChild(card);
+      });
+
+      status.textContent =
+        'Consulta concluída para ' + domain + '. ' +
+        total + ' registro(s) retornado(s).' +
+        (failed ? ' Falhas em ' + failed + ' tipo(s); tente novamente.' : '');
+
+    }).finally(function() {
+      button.disabled = false;
+      button.textContent = 'Consultar DNS';
+    });
+  }
+
+  try {
+    byId('search').onclick = searchUsers;
+
+    byId('reset').onclick = function() {
+      byId('username').value = '';
+      records = [];
       render();
     };
 
-    byId('export').onclick=exportReport;
-    byId('checkPassword').onclick=checkPassword;
+    byId('export').onclick = exportReport;
+    byId('checkPassword').onclick = checkPassword;
+    byId('lookupDns').onclick = lookupDns;
 
-    byId('clearPassword').onclick=function(){
-      byId('passwordInput').value='';
-      byId('passwordResult').innerHTML='';
-      byId('passwordStatus').textContent='Campo limpo. Digite uma senha de teste para verificar.';
+    byId('clearDns').onclick = function() {
+      byId('dnsDomain').value = '';
+      byId('dnsResults').innerHTML = '';
+      byId('dnsStatus').textContent =
+        'Digite um domínio para consultar os registros públicos.';
     };
 
-    byId('passwordInput').onkeydown=function(e){
-      e=e||window.event;
-      if(e.key==='Enter'||e.keyCode===13) checkPassword();
+    byId('dnsDomain').onkeydown = function(e) {
+      e = e || window.event;
+
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        lookupDns();
+      }
     };
 
-    var tabButtons=document.querySelectorAll('[data-tab]'),i;
+    byId('clearPassword').onclick = function() {
+      byId('passwordInput').value = '';
+      byId('passwordResult').innerHTML = '';
 
-    for(i=0;i<tabButtons.length;i++){
-      (function(btn){
-        btn.onclick=function(){
+      byId('passwordStatus').textContent =
+        'Campo limpo. Digite uma senha de teste para verificar.';
+    };
+
+    byId('passwordInput').onkeydown = function(e) {
+      e = e || window.event;
+
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        checkPassword();
+      }
+    };
+
+    var tabButtons = document.querySelectorAll('[data-tab]');
+    var i;
+
+    for (i = 0; i < tabButtons.length; i++) {
+      (function(btn) {
+        btn.onclick = function() {
           setTab(btn.getAttribute('data-tab'));
         };
       })(tabButtons[i]);
     }
 
     render();
-    showStatus('JavaScript ativo · G3TREIS OSINT V0.8 inicializado.');
+
+    showStatus('JavaScript ativo · G3TREIS OSINT V0.9 inicializado.');
 
   } catch(error) {
-    showStatus('Falha ao iniciar controles: '+(error.message||error));
+    showStatus('Falha ao iniciar controles: ' + (error.message || error));
   }
+
 })();
