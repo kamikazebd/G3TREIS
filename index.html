@@ -33,7 +33,7 @@ button.secondary{background:transparent;color:#eee;border-color:#444}button:disa
 .empty{color:#777;text-align:center;padding:20px 4px;font-size:13px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{background:transparent;color:#eee;border-color:#444}.tab.active{background:#eee;color:#080808;border-color:#eee}.panel[hidden]{display:none}.search-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.search-links a{display:block;text-align:center}.rate{font-size:12px;color:#aaa;margin-top:10px;line-height:1.5}
 .info{border:1px solid #383838;background:#151515;border-radius:9px;padding:11px 12px;color:#aaa;font-size:12px;margin-top:12px}
-.google-mount{margin-top:16px;min-height:30px;overflow:hidden;border-radius:9px}.google-mount:empty{display:none}.google-mount .gsc-control-cse{background:transparent;border:0;padding:0}.google-mount .gsc-input-box{border-radius:7px}.google-mount .gsc-search-button-v2{border-radius:7px}.google-mount .gsc-webResult.gsc-result{border-color:#333;background:#111}.google-mount .gs-webResult div.gs-visibleUrl{color:#aaa}.google-mount .gs-webResult .gs-snippet{color:#ccc}
+#nameResults{margin-top:15px}.name-result{background:#151515;border:1px solid #303030;border-radius:10px;padding:14px;margin:10px 0}.name-result h3{font-size:15px;line-height:1.4;margin:0 0 6px;overflow-wrap:anywhere}.name-result .url{font-size:11px;color:#aaa;overflow-wrap:anywhere;margin-bottom:8px}.name-result .snippet{font-size:13px;color:#ccc;line-height:1.55;white-space:normal;overflow-wrap:anywhere}.name-result a{display:inline-block;margin-top:10px;color:#fff;font-size:12px}.search-summary{font-size:12px;color:#aaa;margin-top:12px}.search-help{font-size:12px;color:#999;margin-top:9px}
 footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#777;font-size:11px}
 @media(min-width:600px){.platforms{grid-template-columns:repeat(4,1fr)}.card{padding:20px}.result-actions{grid-template-columns:auto 1fr}.fields{max-width:520px}}
 @media(max-width:380px){.fields{grid-template-columns:1fr}}
@@ -41,7 +41,7 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 </head>
 <body>
 <main class="wrap">
-<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">G3TREIS · V0.6</div></header>
+<header><div class="logo">G3TREIS<span style="color:#888">_</span></div><div class="tag">G3TREIS · V0.7</div></header>
 <div class="eyebrow">Public profile discovery</div>
 <nav class="tabs" aria-label="Ferramentas"><button class="tab active" data-tab="usernames">Username Checker</button><button class="tab" data-tab="names">Full Name Search</button></nav>
 <div class="panel" id="panel-usernames">
@@ -72,17 +72,21 @@ footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;color:#
 </div>
 <section class="panel card" id="panel-names" hidden>
  <div class="eyebrow" style="margin-top:0">02 / Full Name Search</div>
- <h2 style="margin:0 0 8px;font-size:22px">Google Search</h2>
- <p class="sub">Pesquise e veja os resultados do Google dentro do G3TREIS, sem precisar sair da página.</p>
- <label for="googleCx">ID do mecanismo de pesquisa do Google (cx)</label>
- <input id="googleCx" maxlength="180" autocomplete="off" spellcheck="false" placeholder="Cole aqui o ID do Programmable Search Engine">
- <div class="row"><button id="saveGoogleCx">Ativar Google</button><button class="secondary" id="clearGoogleCx">Limpar configuração</button></div>
- <div id="googleStatus" class="rate" aria-live="polite">Google ainda não configurado.</div>
- <div id="googleMount" class="google-mount"></div>
- <div class="info"><b>Configuração:</b> crie um Programmable Search Engine no Google e copie o ID (cx). O ID não é uma senha. Ao salvar aqui, ele fica guardado somente neste navegador. Para deixar o Google pré-configurado para todas as pessoas que acessarem o link do G3TREIS, o ID precisa ser inserido no código público do site.</div>
- <div class="info"><b>Uso responsável:</b> use a busca para conteúdo público e autorizado. Um nome pode pertencer a várias pessoas; não associe resultados sem confirmação. Não use para procurar endereço, telefone, documentos, localização ou outros dados privados.</div>
+ <h2 style="margin:0 0 8px;font-size:22px">Public Web Search</h2>
+ <p class="sub">Pesquise um nome completo e veja os resultados em cartões próprios do G3TREIS.</p>
+ <label for="searchName">Nome completo</label>
+ <input id="searchName" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Digite o nome completo">
+ <label class="platform" style="margin-top:10px"><input id="exactPhrase" type="checkbox" checked><span>Pesquisar a frase completa, sem dividir o nome</span></label>
+ <label for="searchApiUrl" style="margin-top:14px">Endereço do backend de pesquisa</label>
+ <input id="searchApiUrl" maxlength="250" autocomplete="url" spellcheck="false" placeholder="https://seu-worker.seu-subdominio.workers.dev">
+ <div class="row"><button id="saveSearchApi" class="secondary">Salvar endereço</button><button id="runNameSearch">Pesquisar</button></div>
+ <div id="nameStatus" class="rate" aria-live="polite">Backend ainda não configurado.</div>
+ <div id="nameResults" aria-live="polite"></div>
+ <div class="info"><b>Como funciona:</b> o G3TREIS envia a consulta inteira ao backend, que consulta a Brave Search API e devolve títulos, trechos e links. A chave fica protegida no backend, nunca no HTML público. O mecanismo não fragmenta o nome. Resultados de busca são correspondências de páginas, não confirmação de identidade.</div>
+ <div class="info"><b>Privacidade:</b> use apenas para conteúdo público e legítimo. Não procure nem reúna endereço, telefone, documentos, localização ou outros dados privados de pessoas. Pessoas com nomes iguais podem ser diferentes.</div>
+ <p class="search-help">Pesquisa fornecida pela Brave Search API. Os resultados podem não corresponder à pessoa pretendida.</p>
 </section>
-<footer>G3TREIS V0.6 · GitHub consultado pela API REST pública com leitura de limite e espera temporária · Google Programmable Search Engine incorporado · Sem backend ou armazenamento de relatórios. Encontrar uma página não comprova identidade.</footer>
+<footer>G3TREIS V0.7 · GitHub consultado pela API REST pública com leitura de limite e espera temporária · Full Name Search via backend configurável e Brave Search API. Encontrar uma página não comprova identidade.</footer>
 </main>
 <script>
 (()=>{
@@ -155,39 +159,35 @@ $('search').addEventListener('click',async()=>{
 $('reset').addEventListener('click',()=>{$('username').value='';records=[];render()});
 $('export').addEventListener('click',()=>{
  if(!records.length){alert('Gere consultas antes de exportar.');return}
- const data={product:'G3TREIS Username Checker',version:'0.6',generatedAt:new Date().toISOString(),scope:'GitHub consultado pela API REST pública oficial; demais plataformas registradas manualmente. Existência e visibilidade são campos separados. Não confirma identidade.',username:$('username').value.trim(),results:records};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g3treis-username-report-v0.6.json';a.click();URL.revokeObjectURL(a.href)
+ const data={product:'G3TREIS Username Checker',version:'0.7',generatedAt:new Date().toISOString(),scope:'GitHub consultado pela API REST pública oficial; demais plataformas registradas manualmente. Existência e visibilidade são campos separados. Não confirma identidade.',username:$('username').value.trim(),results:records};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g3treis-username-report-v0.7.json';a.click();URL.revokeObjectURL(a.href)
 });
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===button));
  $('panel-usernames').hidden=button.dataset.tab!=='usernames';$('panel-names').hidden=button.dataset.tab!=='names';
 }));
-let googleLoaded=false;
-function activateGoogle(cx){
- const clean=(cx||'').trim();
- if(!clean){$('googleStatus').textContent='Cole o ID (cx) do seu Programmable Search Engine para ativar a busca.';return}
- if(!/^[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)?$/.test(clean)){$('googleStatus').textContent='Esse formato de ID não parece válido. Confira o cx no painel do Google.';return}
- if(googleLoaded){$('googleStatus').textContent='O Google já foi carregado nesta página. Recarregue a página para trocar o mecanismo.';return}
- $('googleStatus').textContent='Carregando a pesquisa do Google…';
- $('googleMount').innerHTML='<div class="gcse-search"></div>';
- const script=document.createElement('script');script.async=true;script.src='https://cse.google.com/cse.js?cx='+encodeURIComponent(clean);
- script.onload=()=>{$('googleStatus').textContent='Google ativado. Faça sua pesquisa no campo abaixo; os resultados aparecerão aqui.';googleLoaded=true};
- script.onerror=()=>{$('googleStatus').textContent='Não foi possível carregar o Google. Confira o ID (cx), a conexão e as configurações do mecanismo.';$('googleMount').innerHTML='';};
- document.head.appendChild(script);
+const DEFAULT_SEARCH_API_URL=''; // Depois de publicar o Worker, cole aqui o endereço para todos os visitantes.
+const savedSearchApi=DEFAULT_SEARCH_API_URL||localStorage.getItem('g3treis_search_api_url')||'';
+$('searchApiUrl').value=savedSearchApi;
+if(savedSearchApi){$('nameStatus').textContent='Backend configurado neste navegador. Digite um nome completo para pesquisar.'}
+$('saveSearchApi').addEventListener('click',()=>{
+ const value=$('searchApiUrl').value.trim().replace(/\/$/,'');
+ if(!value){alert('Cole o endereço HTTPS do backend.');return}
+ try{const u=new URL(value);if(u.protocol!=='https:')throw new Error('https');}catch(e){alert('Informe um endereço HTTPS válido do Cloudflare Worker.');return}
+ localStorage.setItem('g3treis_search_api_url',value);$('searchApiUrl').value=value;$('nameStatus').textContent='Endereço do backend salvo neste navegador.';
+});
+function renderNameResults(items){
+ const root=$('nameResults');root.innerHTML='';
+ if(!items.length){root.innerHTML='<div class="empty">Nenhum resultado retornado para essa consulta.</div>';return}
+ items.forEach(item=>{
+  const card=document.createElement('article');card.className='name-result';
+  const title=document.createElement('h3');title.textContent=item.title||'Resultado sem título';
+  const url=document.createElement('div');url.className='url';url.textContent=item.displayUrl||item.url||'';
+  const snippet=document.createElement('div');snippet.className='snippet';snippet.textContent=item.description||'Sem descrição disponível.';
+  const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Abrir página original';
+  card.append(title,url,snippet,link);root.append(card);
+ });
 }
-const savedGoogleCx=GOOGLE_CSE_DEFAULT_ID||localStorage.getItem('g3treis_google_cx')||'';
-$('googleCx').value=savedGoogleCx;
-$('saveGoogleCx').addEventListener('click',()=>{
- const cx=$('googleCx').value.trim();if(!cx){alert('Cole o ID (cx) do Programmable Search Engine.');return}
- if(!/^[A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)?$/.test(cx)){alert('O ID não parece válido. Confira o valor no painel do Google.');return}
- localStorage.setItem('g3treis_google_cx',cx);activateGoogle(cx);
-});
-$('clearGoogleCx').addEventListener('click',()=>{
- localStorage.removeItem('g3treis_google_cx');$('googleCx').value='';$('googleMount').innerHTML='';$('googleStatus').textContent='Configuração local removida. Recarregue a página para reiniciar o mecanismo, se necessário.';
-});
-if(savedGoogleCx){$('googleStatus').textContent='ID encontrado neste navegador. Abra a aba Full Name Search e toque em Ativar Google.'}
-
-render();
-})();
-</script>
-</body></html>
+async function runNameSearch(){
+ const name=$('searchName').value.trim();
+ if(name.
